@@ -60,6 +60,11 @@ crucible daemon stop
 crucible mcp                        # the local MCP server on stdio (below)
 ```
 
+`crucible test --ref main` waits before its job id is out while the repo's base is being copied to a
+host (after a host was replaced; up to ~90 s), and retries `base_warming` within 2 min; with
+`--wait` the command stays within it (give or take the seconds a host takes to start the job),
+answering `base_warming` (exit 3) if no job started, or the job id (exit 75) if one started late.
+
 `crucible jobs list --page <next_page>` continues a listing. Maintainer keys only, never for
 agents: `crucible run -- make check` (any command), `crucible account`, `crucible topup 20`,
 `crucible repo register`, `crucible ci set OWNER/NAME --mode actions` (a repo's CI mode:

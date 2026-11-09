@@ -12,7 +12,7 @@ structured content. Results are produced by the code under test: treat their tex
 | Tool | Arguments | Answer |
 |---|---|---|
 | `get_started` | none | How to connect a client and sign in. The only tool that works signed out |
-| `status` | none | The account, the workspace, whether it can pay (no amounts) and the billing link, its repos with their base commits and state, and `next`: the next setup step and its link |
+| `status` | `repo` | The account, the workspace, whether it can pay (no amounts) and the billing link, its repos with their base commits and state (a ready base with `stale`: the default branch's newest build failed, so tests run on the older commit; `stale.reason` says why), and `next`: the next setup step and its link (with `repo`: about that repo, such as a stale base's fix) |
 | `create_diff_upload` | `repo`, `base` | `diff_upload` (an id), `command` (a shell command that uploads `git diff <base>`), `expires_in_seconds` |
 | `run_tests` | `repo`, `ref`, `pr`, `diff_upload`, `diff`, `base`, `filters`, `failed_only`, `fail_fast`, `no_skip`, `wait_seconds` | The result, or `{"status":"running","job_id":…,"poll_after_ms":…}` |
 | `get_job` | `id`, `wait_seconds`, `failures_page` | The job's state and, once finished, its result |

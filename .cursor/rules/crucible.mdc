@@ -49,7 +49,7 @@ If no `crucible` tools are available and `crucible --version` fails, set up firs
 | Tool | What it does | Arguments |
 |---|---|---|
 | `get_started` | How to connect and sign in (works before sign-in) | none |
-| `status` | Who you are, the workspace, whether it can pay (no amounts), its repos with their base commits, and the next setup step with its link | none |
+| `status` | Who you are, the workspace, whether it can pay (no amounts), its repos with their base commits, and the next setup step with its link (about `repo` when given) | `repo` |
 | `create_diff_upload` | Gives an upload id and a shell command that uploads your changes (`git diff <base>`) without you reading them | `repo`, `base` |
 | `run_tests` | Runs the tests on a pushed `ref`, a PR's head (`pr`), or your changes against a pushed `base`: a `diff_upload` (first choice) or the `diff` text | `repo`, `ref`, `pr`, `diff_upload`, `diff`, `base`, `filters`, `failed_only`, `fail_fast`, `no_skip`, `wait_seconds` |
 | `get_job` | A job's state and, once finished, its result; waits up to `wait_seconds` | `id`, `wait_seconds`, `failures_page` |

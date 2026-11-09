@@ -23,6 +23,7 @@ retrying cannot help, 3 means retry with backoff, 2 means fix something first.
 | `queue_full` | 3 | Every slot is busy and the queue is full. Retry in a minute or two |
 | `queue_timeout` | 3 | The job waited 15 min in the queue. Retry later |
 | `no_capacity` | 3 | No host has a free slot (or AWS has no capacity). Retry with backoff: 30 s, 1 min, 2 min |
+| `base_warming` | 3 | The repo's base is being copied to a host (after a host was replaced). Retry in ~30 s; the CLI and the hosted `run_tests` retry by themselves |
 | `admission_closed` | 3 | Crucible stopped admitting jobs for now (maintenance). Retry in a few minutes |
 | `blob_budget_exceeded` | 3 | The workspace's upload budget is full. Retry when running jobs finish |
 | `missing_blobs` | 3 | Uploaded files expired before the job started. Run again |

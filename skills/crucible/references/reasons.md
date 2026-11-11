@@ -51,7 +51,8 @@ retrying cannot help, 3 means retry with backoff, 2 means fix something first.
 | A pull request has no `Crucible` check | The repo's PR CI is GitHub Actions, the default: for Crucible's own check the human chooses **Crucible check** for the repo at https://crucibl.sh/github, or the default branch's `.crucible.toml` sets `[checks] pull_requests = true` |
 | The PR check stays queued | No credit, or the base is building: `status()` |
 | The PR check failed at once saying no base can come | The default branch's base build failed or was skipped (no test setup found, the repo quota): fix the default branch, push, re-run the check |
-| An Actions job never starts | Its label is not a `crucible-*-arm` class alone, the Runner App does not cover the repo, or the repo belongs to a personal account ([actions.md](actions.md)) |
+| An Actions job never starts | Its label is not one class's label alone (`crucible-*-arm` or `crucible-*-x64`), the Runner App does not cover the repo, or the repo belongs to a personal account ([actions.md](actions.md)) |
+| An x64 Actions job waits with a neutral `Crucible runner` check run about x64 capacity | AWS has no spot capacity for x64 hosts. The job never fails for it: it starts when spot capacity returns or, once spot has been out for 30 min, on an on-demand host if AWS has one. Arm labels are unaffected |
 
 Report a Crucible bug to access@crucibl.sh with the `job_id`, the command or tool call, the JSON
 answer and the time (UTC).

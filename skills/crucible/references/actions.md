@@ -1,9 +1,10 @@
 # GitHub Actions runners
 
-> Run GitHub Actions jobs on Crucible microVMs with `runs-on: crucible-2vcpu-arm`: labels, setup, what works, limits and prices.
+> Run GitHub Actions jobs on Crucible microVMs with `runs-on: crucible-2vcpu-arm` (or `crucible-2vcpu-x64`): labels, setup, what works, limits and prices.
 
-Change `runs-on` and nothing else. Each job runs in its own microVM (Ubuntu 24.04, **arm64**) as
-a one-job runner of your GitHub organization, and is billed per second to the workspace.
+Change `runs-on` and nothing else. Each job runs in its own microVM (Ubuntu 24.04, **arm64** or
+**x86_64** by its label) as a one-job runner of your GitHub organization, and is billed per
+second to the workspace: $0.00125 per vCPU-minute on Arm, $0.0015 on x64.
 
 | `runs-on` | vCPU | RAM | Disk | Per minute |
 |---|---|---|---|---|
@@ -11,10 +12,17 @@ a one-job runner of your GitHub organization, and is billed per second to the wo
 | `crucible-4vcpu-arm` | 4 | 16 GiB | 100 GB | $0.005 |
 | `crucible-8vcpu-arm` | 8 | 32 GiB | 200 GB | $0.010 |
 | `crucible-16vcpu-arm` | 16 | 64 GiB | 400 GB | $0.020 |
+| `crucible-2vcpu-x64` | 2 | 8 GiB | 50 GB | $0.003 |
+| `crucible-4vcpu-x64` | 4 | 16 GiB | 100 GB | $0.006 |
+| `crucible-8vcpu-x64` | 8 | 32 GiB | 200 GB | $0.012 |
+| `crucible-16vcpu-x64` | 16 | 64 GiB | 400 GB | $0.024 |
 
-- Use one label alone (case does not matter): never beside `self-hosted`, `linux` or `ARM64`.
-- ARM only: there is no x86_64 class. Keep jobs that need x86-only binaries or images on
-  GitHub's own runners, or build multi-arch with `docker/setup-qemu-action`.
+- Use one label alone (case does not matter): never beside `self-hosted`, `linux`, `ARM64` or
+  `X64`.
+- Arm is the default and cheaper. Use the x64 class of the same size for jobs that need x86-only
+  binaries or `linux/amd64` images; `docker/setup-qemu-action` builds other platforms on either.
+- Only Actions jobs run on x64: agent runs, the `Crucible` check and base builds are Arm only
+  for now.
 
 ```yaml
 jobs:
@@ -70,10 +78,10 @@ labels. Fix `runs-on` or link the installation, then re-run the workflow.
   (`command -v crucible-volume` is false on other runners).
 - The internet by host name on any TCP port (IPv4; no UDP, no bare IP addresses; private and
   cloud-metadata addresses and mail ports are refused).
-- Up to 4 GiB uploaded per job; 20 units at once per workspace (a unit is 2 vCPU: a
-  `crucible-16vcpu-arm` job takes 8).
+- Up to 4 GiB uploaded per job; 20 units at once per workspace, Arm and x64 together (a unit is
+  2 vCPU: a `crucible-16vcpu-arm` or `crucible-16vcpu-x64` job takes 8).
 
-Not available: x86_64, GPUs, macOS, Windows, IPv6, UDP, a static outbound IP, custom runner
+Not available: GPUs, macOS, Windows, IPv6, UDP, a static outbound IP, custom runner
 groups (`runs-on: {group: …}`), jobs over 6 h 15 min.
 
 ## Public repos and forks
@@ -98,5 +106,13 @@ jobs:
 - A job runs at most the workspace's **Actions timeout**: 1 h by default, up to 6 h 15 min on
   request (access@crucibl.sh), whatever `timeout-minutes` says.
 - A job ended by a spot interruption or an urgent host patch is free: re-run it from GitHub.
+- x64 hosts run on AWS spot capacity. When AWS has none, x64 jobs wait and never fail: after
+  about a minute the commit gets a neutral check run **`Crucible runner (run <id>)`** saying
+  there is no x64 capacity in AWS, since when, and when an on-demand host may start, and the
+  dashboard's Jobs page says the same. Once spot has been out for 30 min, Crucible tries to
+  start an on-demand x64 host (a few minutes) and the waiting jobs run there; if AWS has no
+  on-demand capacity either, they keep waiting. The check run reads Resolved once they start.
+  Arm labels are unaffected.
 - While running, a job holds its worst-case cost from the credit: its class's price for the
-  Actions timeout plus $0.51 of egress ($0.66 for `crucible-2vcpu-arm` at 1 h).
+  Actions timeout plus $0.51 of egress ($0.66 for `crucible-2vcpu-arm` at 1 h, $0.69 for
+  `crucible-2vcpu-x64`).

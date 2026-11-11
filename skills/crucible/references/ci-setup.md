@@ -63,13 +63,15 @@ runs before the next.
 ### Crucible runners
 
 Change `runs-on` to one class's label, alone: `crucible-2vcpu-arm`, `crucible-4vcpu-arm`,
-`crucible-8vcpu-arm` or `crucible-16vcpu-arm`. Production is ARM only.
+`crucible-8vcpu-arm` or `crucible-16vcpu-arm`, or for x86_64 `crucible-2vcpu-x64`,
+`crucible-4vcpu-x64`, `crucible-8vcpu-x64` or `crucible-16vcpu-x64`.
 
 - Size per job class: lint, typos and small checks on `crucible-2vcpu-arm`; builds and test
   suites that use every core on 4 or 8. Billing is per second and linear in vCPUs, so a size up
   costs the same if it halves the run time: keep it when the run time drops by 40% or more.
-- Native arm64: check for x86-only steps first (prebuilt x86 binaries a step downloads, Docker
-  images without an arm64 variant, tools pinned to `x64`). Keep such jobs on GitHub's runners.
+- Arm first: it costs $0.00125 per vCPU-minute against x64's $0.0015. Check for x86-only steps
+  (prebuilt x86 binaries a step downloads, Docker images without an arm64 variant, tools pinned
+  to `x64`) and put such jobs on the x64 class of the same size.
 - Queue waits (`queue_wait`): Crucible runners start in seconds. A job with a long
   `queue_p90_s` on GitHub's runners is the first to move.
 - Cost (`runner_cost`): the report prices the same jobs at the same duration on both; Crucible
@@ -195,7 +197,7 @@ checkout.
 ### Docker
 
 Build with BuildKit's GitHub Actions cache; Crucible runners serve it. Build arm64 images natively
-on Crucible runners; keep amd64-only image builds on GitHub's runners.
+on Arm runners and amd64-only images on x64 runners.
 
 ```yaml
       - uses: docker/setup-buildx-action@v3

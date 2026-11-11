@@ -78,7 +78,8 @@ build_timeout_secs = 2700 # base builds, 15..=3600, default 1800
   (CLI only).
 - `[resources] size`: `"standard"` (the default: 2 vCPU / 4 GiB, $0.0025 a minute) or `"large"`
   (8 vCPU / 16 GiB, $0.01 a minute; it counts as 4 of the workspace's concurrent jobs). Both are
-  Arm at $0.00125 per vCPU-minute, billed per second.
+  Arm at $0.00125 per vCPU-minute, billed per second: agent runs, PR checks and base builds are
+  Arm only for now (x64 is for GitHub Actions runners).
 
 ## Shards
 
